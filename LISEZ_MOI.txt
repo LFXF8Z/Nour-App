@@ -1,0 +1,36 @@
+NOUR v4.1 — refonte « jeu mobile »
+
+v4.1 : plus de limite de temps ; niveaux de 4 questions max ; évaluation de fin de chapitre (icône couronne) ;
+bannières seulement pour les chapitres ; introduction au premier lancement (Paramètres > Revoir l'introduction) ;
+déblocage strictement dans l'ordre, en commençant par la vie du Prophète ; fond de La Mecque redessiné.
+
+Lancer sur Windows :
+  py -3.12 -m pip install -r requirements.txt
+  py -3.12 main.py
+(la fenêtre s'ouvre au format téléphone ; en l'agrandissant, le jeu reste centré sur le fond de La Mecque)
+
+Ce qui change
+- Correction du « /n » : les icônes du bas sont maintenant dessinées avec une police d'icônes (assets/fonts/fa-solid-900.ttf).
+  Les emojis ne s'affichent pas avec la police par défaut de Kivy, d'où les carrés vides.
+- Au lancement : directement le parcours des quiz. Ordre : vie du Prophète ﷺ -> les prophètes -> califes et histoire de l'islam -> foi et pratique.
+- Parcours en chemin tracé façon Mario : chapitres en bannières, niveaux en zigzag, étoiles, prochain niveau qui pulse.
+- Un clic sur un niveau ouvre une fiche : sujet, questions, XP, étoiles, erreurs.
+- Boutons à relief : ils rétrécissent au survol, s'enfoncent au clic et reprennent leur forme.
+- Onglet Jeux :
+  * Halal / Haram / Makrouh / Mubah (4 gros boutons, 10 actes par partie, explication + source).
+  * Apprendre l'arabe : 30 lettres en 10 niveaux. Pour chaque lettre : carte (formes, phonétique, exemple, rôle dans la phrase,
+    bouton son), puis questions (nom, son, à quoi sert la lettre dans les phrases).
+- Fonds : assets/bg_mecca_*.png et assets/bg_pattern.png (relancer make_assets.py pour les régénérer).
+
+Son des lettres
+- Si un fichier assets/audio/<id>.mp3 (ou .ogg/.wav) existe, il est lu en priorité (ex. alif.mp3, ba.mp3, ta.mp3 ... voir arabic_data.py).
+- Sinon, la voix est téléchargée une fois (connexion nécessaire) puis gardée en cache. Pour une prononciation parfaite,
+  l'idéal est d'enregistrer ou de déposer de vrais fichiers audio dans assets/audio/.
+
+Contenu
+- Les chapitres de compagnons au-delà d'Abu Bakr, Omar, Uthman, Ali et Khalid ne sont pas encore écrits (Bilal, Khadija, Hamza, etc.).
+  La structure est prête : ajouter un chapitre dans un fichier de contenu et l'ajouter à SECTIONS dans main.py.
+
+APK (buildozer) : ajouter dans buildozer.spec
+  source.include_exts = py,png,ttf,mp3,ogg,wav,json
+  requirements = python3,kivy==2.3.0,certifi,arabic-reshaper,python-bidi,pillow
