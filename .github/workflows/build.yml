@@ -7,9 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dézipper le projet
         run: |
-          ls
           unzip -q -o "$(ls *.zip | head -1)"
-          ls
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
@@ -18,17 +16,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
           pip install buildozer cython==0.29.36
-      - name: Préparer le SDK Android (1re passe, peut échouer)
+      - name: Préparer le SDK Android
         working-directory: Nour
-        run: buildozer -v android debug || true
+        run: buildozer android debug > pass1.log 2>&1 || true
       - name: Installer des build-tools stables
         run: |
           SDKM=$(find $HOME/.buildozer/android/platform/android-sdk -name sdkmanager -type f | head -1)
-          echo "sdkmanager : $SDKM"
           yes | $SDKM --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0"
       - name: Construire l'APK
         working-directory: Nour
-        run: buildozer -v android debug
+        shell: bash
+        run: |
+          buildozer android debug > build.log 2>&1 && exit 0
+          echo "===== LIGNES AVEC ERREUR ====="
+          grep -n -i -E "error|failed|traceback|not found" build.log | tail -n 30
+          echo "===== FIN DU LOG ====="
+          tail -n 60 build.log
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: nour-apk
