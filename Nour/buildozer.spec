@@ -6,6 +6,7 @@ source.dir = .
 source.include_exts = py,png,ttf,mp3,ogg,wav,json,txt
 source.exclude_dirs = __pycache__,bin,.buildozer
 version = 4.1
+p4a.branch = v2024.01.21
 
 requirements = python3,kivy==2.3.0,openssl,certifi,arabic-reshaper==3.0.0,python-bidi==0.4.2
 
