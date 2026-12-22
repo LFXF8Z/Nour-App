@@ -1,3 +1,28 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dézipper le projet
+        run: |
+          unzip -q -o "$(ls *.zip | head -1)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Outils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+          pip install buildozer cython==0.29.36
+      - name: Préparer le SDK Android
+        working-directory: Nour
+        run: buildozer android debug > pass1.log 2>&1 || true
+      - name: Installer des build-tools stables
+        run: |
+          SDKM=$(find $HOME/.buildozer/android/platform/android-sdk -name sdkmanager -type f | head -1)
+          yes | $SDKM --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0"
       - name: Construire l'APK
         working-directory: Nour
         shell: bash
@@ -6,7 +31,10 @@
           echo "===== CAUSE GRADLE ====="
           grep -n -A25 -E "What went wrong|FAILURE: Build failed" build.log | head -n 80
           echo "===== 80 LIGNES AVANT L'ECHEC ====="
-          grep -n "gradlew failed" build.log | head -1
           LN=$(grep -n "gradlew failed" build.log | head -1 | cut -d: -f1)
           sed -n "$((LN-80)),$((LN))p" build.log
           exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nour-apk
+          path: Nour/bin/*.apk
