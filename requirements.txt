@@ -1,5 +1,0 @@
-kivy[base]==2.3.2
-certifi
-arabic-reshaper
-python-bidi
-Pillow
